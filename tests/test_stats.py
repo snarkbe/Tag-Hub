@@ -21,10 +21,10 @@ def apprise():
         yield
 
 
-def _fuel(client, clock, when: datetime, liters: float, amount: float, km: int) -> None:
+def _record(client, clock, when: datetime, value: float, amount: float, count: int) -> None:
     clock.now = when
-    body = {"liters": liters, "amount": amount, "km": km}
-    assert client.post("/scan/c5_fuel", headers=AUTH, json=body).status_code == 200
+    body = {"value": value, "amount": amount, "count": count}
+    assert client.post("/scan/metered", headers=AUTH, json=body).status_code == 200
 
 
 def test_period_start_calendar_boundaries():
@@ -40,32 +40,32 @@ def test_period_start_in_summer_time():
 
 
 def test_month_stats_sum_and_average(client, clock):
-    _fuel(client, clock, datetime(2026, 11, 28, 10, 0, tzinfo=UTC), 50, 90, 120000)  # previous month
-    _fuel(client, clock, datetime(2026, 11, 30, 23, 30, tzinfo=UTC), 40, 70, 121000)  # Dec 1st, Brussels
-    _fuel(client, clock, datetime(2026, 12, 10, 8, 0, tzinfo=UTC), 42.5, 74.8, 121800)
+    _record(client, clock, datetime(2026, 11, 28, 10, 0, tzinfo=UTC), 50, 90, 120000)  # previous month
+    _record(client, clock, datetime(2026, 11, 30, 23, 30, tzinfo=UTC), 40, 70, 121000)  # Dec 1st, Brussels
+    _record(client, clock, datetime(2026, 12, 10, 8, 0, tzinfo=UTC), 42.5, 74.8, 121800)
     clock.now = datetime(2026, 12, 11, 6, 40, tzinfo=UTC)
 
-    response = client.get("/stats/c5_fuel?period=month", headers=AUTH)
+    response = client.get("/stats/metered?period=month", headers=AUTH)
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/plain")
     assert response.text == (
-        "c5_fuel, month since 2026-12-01: 2 scans"
-        " | liters: sum 82.5, avg 41.25"
+        "metered, month since 2026-12-01: 2 scans"
+        " | value: sum 82.5, avg 41.25"
         " | amount: sum 144.8, avg 72.4"
-        " | km: sum 242800, avg 121400"
+        " | count: sum 242800, avg 121400"
     )
 
 
 def test_year_and_week(client, clock):
-    _fuel(client, clock, datetime(2026, 3, 1, 10, 0, tzinfo=UTC), 30, 50, 100000)
-    _fuel(client, clock, datetime(2026, 12, 10, 8, 0, tzinfo=UTC), 40, 70, 121000)
+    _record(client, clock, datetime(2026, 3, 1, 10, 0, tzinfo=UTC), 30, 50, 100000)
+    _record(client, clock, datetime(2026, 12, 10, 8, 0, tzinfo=UTC), 40, 70, 121000)
     clock.now = datetime(2026, 12, 11, 6, 40, tzinfo=UTC)
 
-    assert client.get("/stats/c5_fuel?period=year", headers=AUTH).text.startswith(
-        "c5_fuel, year since 2026-01-01: 2 scans | liters: sum 70, avg 35"
+    assert client.get("/stats/metered?period=year", headers=AUTH).text.startswith(
+        "metered, year since 2026-01-01: 2 scans | value: sum 70, avg 35"
     )
-    assert client.get("/stats/c5_fuel?period=week", headers=AUTH).text.startswith(
-        "c5_fuel, week since 2026-12-07: 1 scan | liters: sum 40, avg 40"
+    assert client.get("/stats/metered?period=week", headers=AUTH).text.startswith(
+        "metered, week since 2026-12-07: 1 scan | value: sum 40, avg 40"
     )
 
 

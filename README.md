@@ -28,12 +28,12 @@ Responses from `/scan`:
 
 | Case | Status | Body |
 |---|---|---|
-| Success | 200 | `c5_fuel: Logged (liters=42.5, amount=74.8, km=121800) \| Notified` |
-| A handler failed | 200 | `c5_fuel: Logged (...) \| notify failed: Apprise returned HTTP 424` |
+| Success | 200 | `expense: Logged (amount=12.5, note=lunch) \| Notified` |
+| A handler failed | 200 | `expense: Logged (...) \| notify failed: Apprise returned HTTP 424` |
 | In cooldown | 200 | `Ignored (cooldown)`. Not recorded. |
 | Missing or invalid token | 401 | `Unauthorized: missing or invalid token` |
 | Unknown tag | 404 | `Unknown tag: foo` |
-| Invalid body | 422 | `Invalid payload: km: Field required` |
+| Invalid body | 422 | `Invalid payload: amount: Field required` |
 
 Notes:
 
@@ -73,10 +73,10 @@ active.
 
 ```yaml
 tags:
-  c5_fuel:
+  expense:
     handlers: [log, notify]       # run in this order
     cooldown: 30                  # optional, seconds
-    fields: {liters: float, amount: float, km: int}   # int, float, str or bool; all required
+    fields: {amount: float, note: str}   # int, float, str or bool; all required
 ```
 
 A body with unknown keys is rejected. Numeric strings such as `"42.5"` are accepted and converted,
@@ -215,26 +215,28 @@ With this option, use long random tokens (32+ bytes) and rotate them if a phone 
 The `response` variable will hold `pillbox: Logged`, `Ignored (cooldown)`, or the error message.
 On a network failure, MacroDroid puts the error text in the variable.
 
-### Variant with input: refuel (`c5_fuel`)
+### Variant with input (tags with `fields`)
+
+Example with a tag `expense` declaring `fields: {amount: float, note: str}`:
 
 1. **Trigger**: *NFC Tag*.
-2. Three **numeric input dialogs**, one per value (e.g. a variable action with *prompt for value*),
-   storing into the local variables `liters`, `amount` and `km`.
-3. **Action**: *HTTP Request*, as above, with the URL `.../scan/c5_fuel` and:
+2. One **input dialog** per field (e.g. a variable action with *prompt for value*), storing into
+   the local variables `amount` and `note`.
+3. **Action**: *HTTP Request*, as above, with the URL `.../scan/expense` and:
    - Content Body: type `application/json`
-   - Body: `{"liters": "…", "amount": "…", "km": "…"}`, replacing each `…` with the matching
-     variable through the magic text button. Quoted values are accepted: tag-hub converts them.
+   - Body: `{"amount": "…", "note": "…"}`, replacing each `…` with the matching variable through
+     the magic text button. Quoted numbers are accepted: tag-hub converts them.
 4. **Action**: *Display Notification* with `response`.
 
 If a field is missing or invalid, the notification shows, for example,
-`Invalid payload: km: Field required`, and nothing is recorded.
+`Invalid payload: amount: Field required`, and nothing is recorded.
 
-Monthly fuel total:
-`GET http://192.168.0.8:8080/stats/c5_fuel?period=month` with the same `Authorization` header,
+Monthly total:
+`GET http://192.168.0.8:8080/stats/expense?period=month` with the same `Authorization` header,
 e.g. as a MacroDroid widget or shortcut:
 
 ```
-c5_fuel, month since 2026-12-01: 2 scans | liters: sum 82.5, avg 41.25 | amount: sum 144.8, avg 72.4 | km: sum 242800, avg 121400
+expense, month since 2026-12-01: 2 scans | amount: sum 37.5, avg 18.75
 ```
 
 ## Development

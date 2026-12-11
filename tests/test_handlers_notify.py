@@ -19,7 +19,7 @@ URL = "http://apprise.test/notify/tag-hub"
 
 def _ctx(settings: Settings, previous: list[str] | None = None) -> HandlerContext:
     return HandlerContext(
-        tag_id="c5_fuel",
+        tag_id="metered",
         device="gilles",
         payload={},
         settings=settings,
@@ -31,17 +31,17 @@ def _ctx(settings: Settings, previous: list[str] | None = None) -> HandlerContex
 async def test_log_handler():
     ctx = _ctx(Settings(_env_file=None))
     assert await log_handler.handle(ctx) == "Logged"
-    ctx.payload = {"liters": 40.0}
-    assert await log_handler.handle(ctx) == "Logged (liters=40.0)"
+    ctx.payload = {"value": 40.0}
+    assert await log_handler.handle(ctx) == "Logged (value=40.0)"
 
 
 @respx.mock
 async def test_notify_posts_to_apprise(settings):
     route = respx.post(URL).mock(return_value=Response(200))
-    assert await notify.handle(_ctx(settings, ["Logged (liters=40.0)"])) == "Notified"
+    assert await notify.handle(_ctx(settings, ["Logged (value=40.0)"])) == "Notified"
     assert route.called
     sent = json.loads(route.calls.last.request.content)
-    assert sent == {"title": "c5_fuel", "body": "Logged (liters=40.0) (by gilles)", "type": "info"}
+    assert sent == {"title": "metered", "body": "Logged (value=40.0) (by gilles)", "type": "info"}
 
 
 @respx.mock
@@ -86,9 +86,9 @@ async def test_notify_not_configured():
 def test_notify_failure_is_reported_in_scan_response(client):
     respx.post(URL).mock(return_value=Response(424))
     response = client.post(
-        "/scan/c5_fuel",
+        "/scan/metered",
         headers={"Authorization": "Bearer token-gilles"},
-        json={"liters": 40, "amount": 70, "km": 1000},
+        json={"value": 40, "amount": 70, "count": 1000},
     )
     assert response.status_code == 200
     assert response.text.endswith("| notify failed: Apprise returned HTTP 424")

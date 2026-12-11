@@ -18,10 +18,10 @@ tags:
   quick:
     handlers: [log]
     cooldown: 0
-  c5_fuel:
+  metered:
     handlers: [log, notify]
     cooldown: 0
-    fields: {liters: float, amount: float, km: int}
+    fields: {value: float, amount: float, count: int}
   server:
     handlers: [unraid_status, notify]
     cooldown: 0

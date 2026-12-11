@@ -11,10 +11,12 @@ tags:
   office_day:
     handlers: [log]
     cooldown: 43200
-  c5_fuel:
-    handlers: [log, notify]
-    fields: {liters: float, amount: float, km: int}
   car_keys:
     handlers: [volvo_climate]
   server:
     handlers: [unraid_status, notify]
+
+  # Example of a tag expecting input (sent as a JSON body by MacroDroid):
+  # expense:
+  #   handlers: [log, notify]
+  #   fields: {amount: float, note: str}
