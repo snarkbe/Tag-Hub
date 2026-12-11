@@ -1,0 +1,20 @@
+# Tag configuration. The file is reloaded automatically when it changes.
+#
+# Per tag:
+#   handlers: handlers to run, in order (log, notify, volvo_climate, unraid_status)
+#   cooldown: seconds during which a new scan is ignored (default: DEFAULT_COOLDOWN, 30)
+#   fields:   expected JSON body, name -> type (int, float, str, bool); all are required
+tags:
+  pillbox:
+    handlers: [log]
+    cooldown: 3600
+  office_day:
+    handlers: [log]
+    cooldown: 43200
+  c5_fuel:
+    handlers: [log, notify]
+    fields: {liters: float, amount: float, km: int}
+  car_keys:
+    handlers: [volvo_climate]
+  server:
+    handlers: [unraid_status, notify]

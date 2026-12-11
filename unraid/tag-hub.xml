@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>tag-hub</Name>
+  <Repository>tag-hub:latest</Repository>
+  <Registry/>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/snarkbe/tag-hub/issues</Support>
+  <Project>https://github.com/snarkbe/tag-hub</Project>
+  <Overview>NFC tag scan hub. MacroDroid sends POST /scan/{tag_id} with a per-device Bearer token; tag-hub runs the tag's handlers (log, Apprise notification, ...), records the scan in SQLite and answers with one line of text. Image is built locally (see README) and runs as 99:100 (nobody:users).</Overview>
+  <Description>NFC tag scan hub. MacroDroid sends POST /scan/{tag_id} with a per-device Bearer token; tag-hub runs the tag's handlers, records the scan and answers with one line of text.</Description>
+  <Category>Tools: HomeAutomation:</Category>
+  <WebUI>http://[IP]:[PORT:8080]/health</WebUI>
+  <TemplateURL/>
+  <Icon/>
+  <ExtraParams>--user 99:100</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires>Build the image first: docker build -t tag-hub:latest . (see README). Create the appdata folders owned by 99:100 and put tags.yaml in the config folder.</Requires>
+
+  <!-- Legacy sections, kept alongside the v2 Config entries for dockerMan compatibility. -->
+  <Networking>
+    <Mode>bridge</Mode>
+    <Publish>
+      <Port>
+        <HostPort>8080</HostPort>
+        <ContainerPort>8080</ContainerPort>
+        <Protocol>tcp</Protocol>
+      </Port>
+    </Publish>
+  </Networking>
+  <Data>
+    <Volume>
+      <HostDir>/mnt/user/appdata/tag-hub/data</HostDir>
+      <ContainerDir>/data</ContainerDir>
+      <Mode>rw</Mode>
+    </Volume>
+    <Volume>
+      <HostDir>/mnt/user/appdata/tag-hub/config</HostDir>
+      <ContainerDir>/config</ContainerDir>
+      <Mode>ro</Mode>
+    </Volume>
+  </Data>
+  <Environment>
+    <Variable><Value/><Name>DEVICE_TOKENS</Name><Mode/></Variable>
+    <Variable><Value>30</Value><Name>DEFAULT_COOLDOWN</Name><Mode/></Variable>
+    <Variable><Value>http://192.168.0.8:8000</Value><Name>APPRISE_URL</Name><Mode/></Variable>
+    <Variable><Value/><Name>APPRISE_KEY</Name><Mode/></Variable>
+    <Variable><Value/><Name>APPRISE_TAG</Name><Mode/></Variable>
+    <Variable><Value>Europe/Brussels</Value><Name>TIMEZONE</Name><Mode/></Variable>
+    <Variable><Value>Europe/Brussels</Value><Name>TZ</Name><Mode/></Variable>
+    <Variable><Value>INFO</Value><Name>LOG_LEVEL</Name><Mode/></Variable>
+  </Environment>
+
+  <Config Name="Web port" Target="8080" Default="8080" Mode="tcp" Description="Host port for the API (POST /scan, GET /last, /stats, /health). Change it if 8080 is taken." Type="Port" Display="always" Required="true" Mask="false">8080</Config>
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/tag-hub/data" Mode="rw" Description="SQLite database (scans, tokens). Must be writable by 99:100." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/tag-hub/data</Config>
+  <Config Name="Config" Target="/config" Default="/mnt/user/appdata/tag-hub/config" Mode="ro" Description="Folder holding tags.yaml (reloaded automatically when it changes)." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/tag-hub/config</Config>
+  <Config Name="DEVICE_TOKENS" Target="DEVICE_TOKENS" Default="" Mode="" Description="Comma-separated device:token pairs, e.g. gilles:xxx,partner:yyy" Type="Variable" Display="always" Required="true" Mask="true"/>
+  <Config Name="DEFAULT_COOLDOWN" Target="DEFAULT_COOLDOWN" Default="30" Mode="" Description="Seconds during which a repeated scan of the same tag is ignored (per-tag override in tags.yaml)." Type="Variable" Display="always" Required="false" Mask="false">30</Config>
+  <Config Name="APPRISE_URL" Target="APPRISE_URL" Default="http://192.168.0.8:8000" Mode="" Description="Base URL of your Apprise API instance." Type="Variable" Display="always" Required="false" Mask="false">http://192.168.0.8:8000</Config>
+  <Config Name="APPRISE_KEY" Target="APPRISE_KEY" Default="" Mode="" Description="Key of the saved Apprise configuration (POST /notify/{key})." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="APPRISE_TAG" Target="APPRISE_TAG" Default="" Mode="" Description="Optional Apprise tag. Without one, Apprise only notifies untagged URLs." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="TIMEZONE" Target="TIMEZONE" Default="Europe/Brussels" Mode="" Description="Timezone used to display scans and compute stats periods." Type="Variable" Display="advanced" Required="false" Mask="false">Europe/Brussels</Config>
+  <Config Name="TZ" Target="TZ" Default="Europe/Brussels" Mode="" Description="Container timezone (log timestamps)." Type="Variable" Display="advanced" Required="false" Mask="false">Europe/Brussels</Config>
+  <Config Name="LOG_LEVEL" Target="LOG_LEVEL" Default="INFO" Mode="" Description="DEBUG, INFO, WARNING or ERROR." Type="Variable" Display="advanced" Required="false" Mask="false">INFO</Config>
+</Container>

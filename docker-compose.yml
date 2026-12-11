@@ -1,0 +1,20 @@
+services:
+  tag-hub:
+    build: .
+    image: tag-hub:latest
+    container_name: tag-hub
+    restart: unless-stopped
+    user: "99:100"
+    env_file: .env
+    environment:
+      TZ: Europe/Brussels
+    ports:
+      - "8080:8080"
+    volumes:
+      # Named volume: inherits the image's 99:100 ownership, no chown needed.
+      - tag-hub-data:/data
+      # tags.yaml lives here (copy config/tags.example.yaml to config/tags.yaml).
+      - ./config:/config:ro
+
+volumes:
+  tag-hub-data:
